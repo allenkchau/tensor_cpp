@@ -1,0 +1,21 @@
+# fetch GoogleTest
+
+# collect test source files
+set(TEST_SOURCES
+    test_buffer.cpp
+    )
+
+# create test executable
+add_executable(tensor_cpp_tests ${TEST_SOURCES})
+
+
+# link against tensor_cpp lib and GoogleTest
+target_link_libraries(tensor_cpp_tests
+    PRIVATE
+        tensor_cpp
+        GTest::gtest_main
+)
+
+include(GoogleTest)
+# find all individual tests in tensor_cpp_tests executable and register them with CTest
+gtest_discover_tests(tensor_cpp_tests)

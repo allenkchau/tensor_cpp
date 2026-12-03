@@ -1,13 +1,10 @@
+#include "tensor_cpp/tensor.h"
+
 namespace tensor_cpp {
 
+Tensor::zeros() {
 
 
-class Tensor {
-  public:
-
-    ~Tensor() {
-
-    }    
 };
 
 }   // tensor_cpp

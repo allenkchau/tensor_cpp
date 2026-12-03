@@ -1,19 +1,20 @@
 #ifndef TENSOR_CPP_TENSOR_H
 #define TENSOR_CPP_TENSOR_H
 
+#include <memory>
 #include <vector>
 
-
-#include "buffer.h"
+#include "tensor_cpp/buffer.h"
+#include "tensor_cpp/dtypes.h"
 
 namespace tensor_cpp {
 
-template <typename T>
+template <TensorType T>
 class Tensor {
   public:
-    Tensor();
-    Tensor::zeros(shape_);
-    ~Tensor();
+    Tensor() = default;
+    Tensor::zeros(std::vector<std::size_t> shape);
+    ~Tensor() = default;
     
   private:
     std::shared_ptr<Buffer<T>> buffer_;

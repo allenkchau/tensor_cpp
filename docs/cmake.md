@@ -43,26 +43,30 @@ We have add_executable() in CMake. The subdirectories (like src) can define one 
 
 
 
-I copied the CMakeLists.txt file in the root dir below and wrote some comments above the lines to understand what they do.
+A static library and a shared library are two ways of packaging compiled C++ code so that other programs can use it.
 
-// cmake must be at least version 3.20 to build the project
-cmake_minimum_required(VERSION 3.20)
+Static libraries:
+- copies compiled code directly into final executable during build process (linking)
 
-// define meta-data and requirements for the project
-// tells cmake we are using C++, so it will look for a C++ compiler on the system before proceeding
-project(tensor_cpp VERSION 1.0.0 LANGUAGES CXX)
-
-// we want to use C++20 and it's a strict requirement
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+Shared libraries:
+- the libraries remain as separate files that are loaded into memory at runtime
 
 
-# use gTest for testing modules
-include(FetchContent)
-FetchContent_Declare(
-  googletest
-  GIT_REPOSITORY https://github.com/google/googletest.git
-  GIT_TAG v1.15.2
-  GIT_SHALLOW TRUE
-  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-)
+
+CMake has 3 visibility options. They control how a target’s build requirements (such as include directories, compiler flags, or linked libraries) are applied to the target itself and whether they are passed along to other targets that link against it.
+When you use commands like target_include_directories(), target_link_libraries(), or target_compile_definitions(), you are defining two things: what the target needs to compile itself and what other targets need when they link against this target.
+1. PRIVATE -> the requirement is used ONLY to build the target itself; usually use if a dependency or header is used only in your .cpp implementation files and never appears in your public header files
+ex: Your NetworkLib uses OpenSSL internally inside network.cpp to encrypt data, but network.h only exposes standard C++ types like std::string.
+target_link_libraries(NetworkLib PRIVATE OpenSSL::SSL)
+Result: NetworkLib compiles with OpenSSL, but an App linking to NetworkLib doesn't need to know OpenSSL exists.
+
+2. PUBLIC -> combo of private and interface; use when a dependency or include path is used inside your .cpp files and is also exposed in your public .h / .hpp headers
+ex: Your GeometryLib uses a third-party Vec3 type both inside geometry.cpp and as a return type in geometry.h.
+target_link_libraries(GeometryLib PUBLIC Vec3Lib)
+Result: Both GeometryLib and any App that includes geometry.h will get access to Vec3Lib's headers and symbols.
+
+3. INTERFACE -> the requirement is not used to build the target itself but is passed along to any target that links against it; usually used for header only libraries which have no .cpp files to compile on their own or when a target exposes a dependency in its public headers without using it in its own compiled source files
+ex: You create a header-only math library (MathHeaders) that consists only of .hpp files inside an include/ folder.
+add_library(MathHeaders INTERFACE)
+target_include_directories(MathHeaders INTERFACE include/)
+Result: MathHeaders compiles nothing itself, but any executable linking to MathHeaders automatically gets include/ added to its header search path.
