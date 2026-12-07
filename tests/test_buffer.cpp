@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-#include <cstddef>
 #include "tensor_cpp/buffer.h"
+#include <cstddef>
+#include <gtest/gtest.h>
 
 using tensor_cpp::Buffer;
 
@@ -14,7 +14,7 @@ TEST(BufferTest, ReadAndWriteToBuffer) {
     EXPECT_EQ(buf.size(), 10);
     EXPECT_EQ(buf[0], 10);
     EXPECT_EQ(buf[1], 50);
-    EXPECT_EQ(buf[2], 0);   // Value-initialized default
+    EXPECT_EQ(buf[2], 0); // Value-initialized default
     EXPECT_EQ(buf[9], 99);
 }
 
@@ -72,7 +72,9 @@ TEST(BufferTest, AllocatesAndReportsSize) {
     ASSERT_NE(buf.data(), nullptr);
 }
 
+#ifndef NDEBUG
 TEST(BufferTest, OutOfBoundsTriggersAssert) {
-    Buffer<int> buf(5);
+    Buffer<int> buf{5};
     EXPECT_DEATH({ (void)buf[5]; }, "");
 }
+#endif

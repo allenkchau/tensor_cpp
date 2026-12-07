@@ -1,0 +1,27 @@
+BasedOnStyle: LLVM
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+
+# Line length
+ColumnLimit: 150
+
+# Braces
+BreakBeforeBraces: Attach
+
+# Functions and control flow
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+
+# Include organization
+SortIncludes: CaseSensitive
+
+# Pointers and references
+PointerAlignment: Left
+ReferenceAlignment: Left
+
+# C++ style
+Standard: c++20

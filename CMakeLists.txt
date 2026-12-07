@@ -15,6 +15,20 @@ set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 # CTest is a built-in test runner
 enable_testing()
 
+
+# enable clang-tidy
+option(ENABLE_CLANG_TIDY "Enable clang-tidy" OFF)
+
+if(ENABLE_CLANG_TIDY)
+    # locates installed clang-tidy executable
+    find_program(CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)
+
+    set(CMAKE_CXX_CLANG_TIDY
+        "${CLANG_TIDY_EXE}"
+    )
+endif()
+
+
 # GoogleTest
 # here we provide the option not to build test
 option(BUILD_TESTING "Build tests" ON)

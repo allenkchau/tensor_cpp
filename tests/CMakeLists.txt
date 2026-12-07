@@ -3,6 +3,7 @@
 # collect test source files
 set(TEST_SOURCES
     test_buffer.cpp
+    test_tensor_utils.cpp
     )
 
 # create test executable

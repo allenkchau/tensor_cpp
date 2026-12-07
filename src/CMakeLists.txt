@@ -3,6 +3,7 @@
 # we can decide to make this a static or shared library (see cmake notes)
 add_library(tensor_cpp
     tensor.cpp
+    tensor_utils.cpp
 )
 
 

@@ -2,9 +2,13 @@
 
 namespace tensor_cpp {
 
-Tensor::zeros() {
+// Tensor::Tensor() {
+//     Buffer
+//     strides_ = ;
+// }
 
+// Tensor::zeros() {
 
-};
+// };
 
-}   // tensor_cpp
+} // namespace tensor_cpp
