@@ -23,12 +23,12 @@ template <TensorType T> class Tensor {
     
 
     // metadata getters
-    const std::vector<size_t>& shape() const {return shape_;}
-    const std::size_t ndim() const {return shape_.size();}
-    const std::vector<std::size_t> strides() const {return strides_;}
+    const std::vector<size_t>& shape() const noexcept {return shape_;}
+    std::size_t ndim() const noexcept {return shape_.size();}
+    const std::vector<std::size_t>& strides() const noexcept {return strides_;}
+    std::size_t offset() const noexcept {return offset_;}
+    std::size_t numel() const noexcept {return compute_numel(shape_);}
 
-
-    ~Tensor() = default;
 
   private:
     // we have our buffer

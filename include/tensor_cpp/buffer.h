@@ -42,7 +42,8 @@ template <typename T> class Buffer {
         return num_elems_;
     }
 
-    ~Buffer() = default;
+    // if we add a default destructor the compiler would not generate the move constructor and move assignement ops
+    // this is b/c the compiler assumes we manage a custom resource and thinks default move logic would probably be unsafe
 
   private:
     std::size_t num_elems_;
