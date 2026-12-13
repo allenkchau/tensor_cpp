@@ -29,6 +29,21 @@ if(ENABLE_CLANG_TIDY)
 endif()
 
 
+# sanitizers
+option(ENABLE_SANITIZERS "Enable sanitizers" OFF)
+
+if(ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    add_compile_options(
+        -fsanitize=address,undefined
+        -fno-omit-frame-pointer
+    )
+
+    add_link_options(
+        -fsanitize=address,undefined
+    )
+endif()
+
+
 # GoogleTest
 # here we provide the option not to build test
 option(BUILD_TESTING "Build tests" ON)

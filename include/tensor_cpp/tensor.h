@@ -3,6 +3,9 @@
 
 #include <memory>
 #include <vector>
+#include <format>
+#include <stdexcept>
+#include <initializer_list>
 
 #include "tensor_cpp/buffer.h"
 #include "tensor_cpp/dtypes.h"
@@ -20,8 +23,6 @@ template <TensorType T> class Tensor {
           shape_{std::move(shape)},
           strides_{compute_strides(shape_)}  {}
 
-    
-
     // metadata getters
     const std::vector<size_t>& shape() const noexcept {return shape_;}
     std::size_t ndim() const noexcept {return shape_.size();}
@@ -29,6 +30,58 @@ template <TensorType T> class Tensor {
     std::size_t offset() const noexcept {return offset_;}
     std::size_t numel() const noexcept {return compute_numel(shape_);}
 
+    // flat indexing
+    // reading from the buffer
+    const T& at(std::initializer_list<size_t> indices) const {
+      if (indices.size() != shape_.size()) {
+        throw std::invalid_argument(
+          std::format("Number of dimensions passed in {} must match number of dimensions tensor shape {}", indices, shape_)
+        );
+      }
+      std::size_t flat_idx = 0;
+      for (std::size_t i = 0; i < indices.size(); ++i) {
+        auto dim = indices[i];
+        if (dim < 0 || dim > shape_[i]) {
+          throw std::out_of_range(
+            std::format("Dimension {} is out of bounds", i)
+          );
+        }
+        flat_idx += dim * strides_[i];
+      }
+      return buffer_[flat_idx];
+    }
+
+    // writing to the buffer
+    T& at(std::initializer_list<size_t> indices) {
+      if (indices.size() != shape_.size()) {
+        throw std::invalid_argument(
+          std::format("Number of dimensions passed in {} must match number of dimensions tensor shape {}", indices, shape_)
+        );
+      }
+      std::size_t flat_idx = 0;
+      for (std::size_t i = 0; i < indices.size(); ++i) {
+        auto dim = indices[i];
+        if (dim < 0 || dim > shape_[i]) {
+          throw std::out_of_range(
+            std::format("Dimension {} is out of bounds", i)
+          );
+        }
+        flat_idx += dim * strides_[i];
+      }
+      return buffer_[flat_idx];
+    }
+
+    // raw ptrs to memory block
+    T* data() noexcept {
+      return buffer_->data() + offset_;
+    }
+
+    const T* data() const noexcept {
+        return buffer_->data() + offset_;
+    }
+
+    // memory contiguity
+    
 
   private:
     // we have our buffer

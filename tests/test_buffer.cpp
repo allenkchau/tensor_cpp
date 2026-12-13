@@ -1,9 +1,10 @@
-#include "tensor_cpp/buffer.h"
-#include <cstddef>
 #include <gtest/gtest.h>
 
-using tensor_cpp::Buffer;
+#include "tensor_cpp/buffer.h"
 
+namespace tensor_cpp::test {
+
+// Tests for buffer storage and access.
 TEST(BufferTest, ReadAndWriteToBuffer) {
     Buffer<int> buf{10};
 
@@ -14,7 +15,8 @@ TEST(BufferTest, ReadAndWriteToBuffer) {
     EXPECT_EQ(buf.size(), 10);
     EXPECT_EQ(buf[0], 10);
     EXPECT_EQ(buf[1], 50);
-    EXPECT_EQ(buf[2], 0); // Value-initialized default
+    // Unused elements are value-initialized.
+    EXPECT_EQ(buf[2], 0);
     EXPECT_EQ(buf[9], 99);
 }
 
@@ -26,7 +28,7 @@ TEST(BufferTest, RawDataPointerAliasesBuffer) {
     ASSERT_NE(raw, nullptr);
     EXPECT_FLOAT_EQ(raw[2], 3.14f);
 
-    // Mutating via raw pointer reflects in operator[]
+    // Writes through the pointer are visible through operator[].
     raw[3] = 6.28f;
     EXPECT_FLOAT_EQ(buf[3], 6.28f);
 }
@@ -78,3 +80,5 @@ TEST(BufferTest, OutOfBoundsTriggersAssert) {
     EXPECT_DEATH({ (void)buf[5]; }, "");
 }
 #endif
+
+} // namespace tensor_cpp::test

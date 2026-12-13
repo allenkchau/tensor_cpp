@@ -1,9 +1,6 @@
 #include <cstddef>
 #include <vector>
-#include <ranges>
-#include <algorithm>
 
-#include <iostream>
 
 namespace tensor_cpp {
 
@@ -30,5 +27,6 @@ std::size_t compute_numel(const std::vector<std::size_t>& shape) {
     }
     return numel;
 }
+
 
 }   // namespace tensor_cpp
