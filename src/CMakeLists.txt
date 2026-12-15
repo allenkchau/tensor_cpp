@@ -2,7 +2,6 @@
 # a target is just something that CMake knows how to build (3 common target types are executables, libraries, and interface libraries)
 # we can decide to make this a static or shared library (see cmake notes)
 add_library(tensor_cpp
-    tensor.cpp
     tensor_utils.cpp
 )
 

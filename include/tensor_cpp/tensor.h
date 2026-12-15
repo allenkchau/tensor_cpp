@@ -6,6 +6,7 @@
 #include <format>
 #include <stdexcept>
 #include <initializer_list>
+#include <span>
 
 #include "tensor_cpp/buffer.h"
 #include "tensor_cpp/dtypes.h"
@@ -16,60 +17,73 @@ namespace tensor_cpp {
 template <TensorType T> class Tensor {
   public:
     // constructors
-    explicit Tensor(std::vector<size_t> shape) 
+    explicit Tensor(std::vector<std::size_t> shape) 
         : buffer_{std::make_shared<Buffer<T>>(compute_numel(shape))},
           offset_{0},
           // cast shape to an rvalue ref which invokes std::vector move constructor
           shape_{std::move(shape)},
           strides_{compute_strides(shape_)}  {}
 
+
     // metadata getters
-    const std::vector<size_t>& shape() const noexcept {return shape_;}
+    const std::vector<std::size_t>& shape() const noexcept {return shape_;}
     std::size_t ndim() const noexcept {return shape_.size();}
     const std::vector<std::size_t>& strides() const noexcept {return strides_;}
     std::size_t offset() const noexcept {return offset_;}
     std::size_t numel() const noexcept {return compute_numel(shape_);}
 
+
     // flat indexing
     // reading from the buffer
-    const T& at(std::initializer_list<size_t> indices) const {
+    // having both span and initializer_list versions lets us pass in other containers and direct braces of indices to at()
+    const T& at(std::span<const std::size_t> indices) const {
       if (indices.size() != shape_.size()) {
         throw std::invalid_argument(
-          std::format("Number of dimensions passed in {} must match number of dimensions tensor shape {}", indices, shape_)
+          std::format("Got {} indices; tensor rank is {}", indices.size(), shape_.size())
         );
       }
       std::size_t flat_idx = 0;
       for (std::size_t i = 0; i < indices.size(); ++i) {
         auto dim = indices[i];
-        if (dim < 0 || dim > shape_[i]) {
+        if (dim >= shape_[i]) {
           throw std::out_of_range(
             std::format("Dimension {} is out of bounds", i)
           );
         }
         flat_idx += dim * strides_[i];
       }
-      return buffer_[flat_idx];
+      // remember buffer_ is a shared ptr
+      return (*buffer_)[flat_idx];
+    }
+
+    const T& at(std::initializer_list<std::size_t> indices) const {
+      return at(std::span<const std::size_t>{indices.begin(), indices.size()});
     }
 
     // writing to the buffer
-    T& at(std::initializer_list<size_t> indices) {
+    T& at(std::span<const std::size_t> indices) {
       if (indices.size() != shape_.size()) {
         throw std::invalid_argument(
-          std::format("Number of dimensions passed in {} must match number of dimensions tensor shape {}", indices, shape_)
+          std::format("Got {} indices; tensor rank is {}", indices.size(), shape_.size())
         );
       }
       std::size_t flat_idx = 0;
       for (std::size_t i = 0; i < indices.size(); ++i) {
         auto dim = indices[i];
-        if (dim < 0 || dim > shape_[i]) {
+        if (dim >= shape_[i]) {
           throw std::out_of_range(
             std::format("Dimension {} is out of bounds", i)
           );
         }
         flat_idx += dim * strides_[i];
       }
-      return buffer_[flat_idx];
+      return (*buffer_)[flat_idx];
     }
+
+    T& at(std::initializer_list<std::size_t> indices) {
+      return at(std::span<const std::size_t>{indices.begin(), indices.size()});
+    }
+
 
     // raw ptrs to memory block
     T* data() noexcept {
@@ -77,11 +91,35 @@ template <TensorType T> class Tensor {
     }
 
     const T* data() const noexcept {
-        return buffer_->data() + offset_;
+      return buffer_->data() + offset_;
     }
 
+
     // memory contiguity
-    
+    bool is_contiguous() const noexcept {
+      // a scalar is contiguous in memory by default
+      // empty tensors are contiguous since they have no elements
+      if (shape_.empty() || this->numel() == 0) {
+        return true;
+      }
+      // check if the last dim has a stride of 1
+      if (strides_[strides_.size() - 1] != 1) {
+        return false;
+      }
+      // we have contiguity if each preceding stride equals the product of the next dim's size and stride
+      std::size_t expected_stride = 1;
+      for (auto i = strides_.size(); i > 1; --i) {
+        std::size_t expected_stride = (shape_[i - 1] * strides_[i - 1]);
+        if (expected_stride != strides_[i - 2]) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    // contiguous() {
+
+    // }
 
   private:
     // we have our buffer

@@ -6,7 +6,7 @@ set(TEST_SOURCES
     test_tensor_utils.cpp
     test_tensor.cpp
     test_ops.cpp
-    
+
     )
 
 # create test executable

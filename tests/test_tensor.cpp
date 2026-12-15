@@ -120,16 +120,16 @@ TEST(TensorTest, CopyConstructorSharesUnderlyingBuffer) {
     EXPECT_EQ(a.at({1, 1}), 99);
 }
 
-TEST(TensorTest, ContiguousReturnsShallowCopyWhenAlreadyContiguous) {
-    Tensor<float> a({3, 4});
-    a.at({1, 2}) = 5.0f;
+// TEST(TensorTest, ContiguousReturnsShallowCopyWhenAlreadyContiguous) {
+//     Tensor<float> a({3, 4});
+//     a.at({1, 2}) = 5.0f;
 
-    Tensor<float> b = a.contiguous();
-    EXPECT_TRUE(b.is_contiguous());
-    // An already-contiguous tensor should not allocate a new buffer.
-    EXPECT_EQ(a.data(), b.data());
-    EXPECT_FLOAT_EQ(b.at({1, 2}), 5.0f);
-}
+//     Tensor<float> b = a.contiguous();
+//     EXPECT_TRUE(b.is_contiguous());
+//     // An already-contiguous tensor should not allocate a new buffer.
+//     EXPECT_EQ(a.data(), b.data());
+//     EXPECT_FLOAT_EQ(b.at({1, 2}), 5.0f);
+// }
 
 // Tests for views and non-contiguous tensors.
 
