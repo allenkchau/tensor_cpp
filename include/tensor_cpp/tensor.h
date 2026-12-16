@@ -102,24 +102,48 @@ template <TensorType T> class Tensor {
       if (shape_.empty() || this->numel() == 0) {
         return true;
       }
-      // check if the last dim has a stride of 1
-      if (strides_[strides_.size() - 1] != 1) {
-        return false;
-      }
+ 
       // we have contiguity if each preceding stride equals the product of the next dim's size and stride
+      // the last dim must have a stride of 1
       std::size_t expected_stride = 1;
       for (auto i = strides_.size(); i > 1; --i) {
-        std::size_t expected_stride = (shape_[i - 1] * strides_[i - 1]);
-        if (expected_stride != strides_[i - 2]) {
+        if (expected_stride != strides_[i - 1]) {
           return false;
         }
+        expected_stride *= shape_[i - 1];
       }
       return true;
     }
 
-    // contiguous() {
+    Tensor<T>& contiguous() {
+      // just return the tensor if it's already contiguous
+      if (this->is_contiguous()) {
+        return (*this);
+      }
+      // allocate a new tensor
+      Tensor<T> new_tensor(shape_);
 
-    // }
+      return new_tensor;
+    }
+
+
+    // common tensor class methods
+    Tensor<T>& transpose(std::size_t dim_1, std::size_t dim_2) {
+      // check if transposed dims are valid
+      if (dim_1 >= shape_.size()) {
+        throw std::out_of_range(
+            std::format("First dim arg {} is out of bounds", dim_1)
+          );
+      }
+      if (dim_2 >= shape_.size()) {
+        throw std::out_of_range(
+            std::format("Second dim arg {} is out of bounds", dim_2)
+          );
+      }
+
+      
+    }
+
 
   private:
     // we have our buffer
