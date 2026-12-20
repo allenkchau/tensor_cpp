@@ -32,16 +32,22 @@ endif()
 # sanitizers
 option(ENABLE_SANITIZERS "Enable sanitizers" OFF)
 
-if(ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-    add_compile_options(
-        -fsanitize=address,undefined
-        -fno-omit-frame-pointer
-    )
+function(enable_sanitizers target)
+    if(ENABLE_SANITIZERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+        target_compile_options(${target} PRIVATE
+            -fsanitize=address,undefined
+            -fno-omit-frame-pointer
+        )
 
-    add_link_options(
-        -fsanitize=address,undefined
-    )
-endif()
+        get_target_property(target_type ${target} TYPE)
+
+        if(NOT target_type STREQUAL "STATIC_LIBRARY")
+            target_link_options(${target} PRIVATE
+                -fsanitize=address,undefined
+            )
+        endif()
+    endif()
+endfunction()
 
 
 # GoogleTest

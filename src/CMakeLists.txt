@@ -10,3 +10,5 @@ add_library(tensor_cpp
 target_include_directories(tensor_cpp
     PUBLIC
         ${INCLUDE_DIR})
+
+enable_sanitizers(tensor_cpp)

@@ -20,6 +20,8 @@ target_link_libraries(tensor_cpp_tests
         GTest::gtest_main
 )
 
+enable_sanitizers(tensor_cpp_tests)
+
 include(GoogleTest)
 # find all individual tests in tensor_cpp_tests executable and register them with CTest
 gtest_discover_tests(tensor_cpp_tests)

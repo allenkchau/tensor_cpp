@@ -1,3 +1,6 @@
+// a simple MLP demo file
+// ()
+
 
 #include "tensor_cpp/tensor.h"
 
