@@ -23,6 +23,16 @@ template <TensorType T> class Tensor {
           // cast shape to an rvalue ref which invokes std::vector move constructor
           shape_{std::move(shape)}, strides_{compute_strides(shape_)} {}
 
+    // view constructor (doesn't allocate a new buffer)
+    explicit Tensor(std::shared_ptr<Buffer<T>> buffer,
+        std::size_t offset,
+        std::vector<std::size_t> shape,
+        std::vector<std::size_t> strides)
+      : buffer_{std::move(buffer)},
+        offset_(offset),
+        shape_{std::move(shape)},
+        strides_{std::move(strides)} {}
+
     // metadata getters
     const std::vector<std::size_t>& shape() const noexcept {
         return shape_;
@@ -144,19 +154,23 @@ template <TensorType T> class Tensor {
         return new_tensor;
     }
 
-    Tensor<T> reshape(const std::vector<std::size_t>& new_shape) const {
-      if (this->numel() != compute_numel(new_shape)) {
-        throw std::invalid_argument("{}", );
+    Tensor<T> reshape(std::vector<std::size_t> new_shape) const {
+      const std::size_t new_numel = compute_numel(new_shape);
+      if (this->numel() != new_numel) {
+        throw std::invalid_argument(std::format(
+            "Number of elements in new tensor ({}) is different from elements in current tensor ({})",
+            new_numel,
+            this->numel()
+        ));
       }
 
-      // create the new tensor
-      Tensor<T> new_tensor(new_shape);
-      if (new_tensor.is_contiguous()) {
-        return new_tensor;
+      auto new_strides = compute_strides(new_shape);
+      if (this->is_contiguous()) {
+        return Tensor(buffer_, offset_, std::move(new_shape), std::move(new_strides));
       } else {
-        new_tensor.contiguous();
+        auto new_tensor = this->contiguous();
+        return Tensor(new_tensor.buffer_, new_tensor.offset_, std::move(new_shape), std::move(new_strides));
       }
-      return new_tensor;
     }
 
   private:
